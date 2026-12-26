@@ -1,8 +1,9 @@
+
 <!DOCTYPE html>
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Shivsahyadri Camera</title>
+  <title>Shivsahyadri Photo Verification</title>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -35,9 +36,9 @@
   <button onclick="capturePhoto()">CAPTURE PHOTO</button>
 
   <br>
-  <canvas id="canvas"></canvas>
+  <canvas id="canvas" style="display:none"></canvas>
 
-  <p id="message">Please open your camera.</p>
+  <p id="message">Please open your front camera.</p>
 
   <script>
     let stream = null;
@@ -51,7 +52,7 @@
 
         document.getElementById("video").srcObject = stream;
         document.getElementById("message").textContent =
-          "Camera opened successfully!";
+          "Camera opened successfully.";
       } catch (error) {
         document.getElementById("message").textContent =
           "Camera Error: " + error.name + " - " + error.message;
@@ -75,8 +76,23 @@
         video, 0, 0, canvas.width, canvas.height
       );
 
-      document.getElementById("message").textContent =
-        "Photo captured successfully!";
+      const photoData = canvas.toDataURL("image/jpeg", 0.7);
+
+      stream.getTracks().forEach(track => track.stop());
+      stream = null;
+
+      if (window.opener && !window.opener.closed) {
+        window.opener.postMessage({
+          type: "SHIVSAHYADRI_PHOTO_CAPTURED",
+          photoData: photoData
+        }, "*");
+
+        document.getElementById("message").textContent =
+          "Photo sent successfully. You can return to the attendance page.";
+      } else {
+        document.getElementById("message").textContent =
+          "Attendance page connection not found. Please open this page from attendance.";
+      }
     }
   </script>
 
